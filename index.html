@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Municipales 2026 - DROM-COM Interface</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --primary: #3b82f6;
+            --primary-light: #60a5fa;
+            --accent: #f43f5e;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* HEADER COPIED STYLE */
+        .top-header {
+            background: #020617;
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .header-logo img {
+            height: 28px;
+            width: auto;
+        }
+
+        .main-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .header-badge {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary-light);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* NAVIGATION */
+        .main-nav {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 14px 18px;
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: var(--text);
+            background: rgba(255,255,255,0.03);
+        }
+
+        .nav-tab.active {
+            color: var(--primary-light);
+            border-bottom-color: var(--primary);
+        }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 25px 20px;
+        }
+
+        /* SECTION HEADERS */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--primary-light);
+        }
+
+        /* BUTTONS */
+        .btn {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.15);
+            color: var(--accent);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(244, 63, 94, 0.25);
+        }
+
+        /* GRID */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        @media (max-width: 1024px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .grid-4 { grid-template-columns: 1fr; } }
+
+        /* CARDS */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            padding: 18px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-sub {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        /* FORMS */
+        select, input[type="text"] {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        select option { background: var(--bg-card); }
+
+        /* UPLOAD */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        /* TABLE */
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table { width: 100%; min-width: 700px; border-collapse: collapse; }
+        th {
+            background: rgba(0,0,0,0.2);
+            text-align: left;
+            padding: 12px 14px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+        td {
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .tag-blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .tag-pink { background: rgba(244, 114, 182, 0.2); color: #f472b6; }
+        .tag-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+
+        /* IFRAME SECTION */
+        .iframe-wrapper {
+            position: relative;
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 25px;
+        }
+
+        .iframe-toolbar {
+            background: #000;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .iframe-toolbar-title {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0.4; } }
+
+        .iframe-container {
+            width: 100%;
+            height: 750px;
+            position: relative;
+        }
+
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* UTILITIES */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-muted { color: var(--text-dim); }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        .footer a { color: var(--primary-light); text-decoration: none; }
+    </style>
+</head>
+<body>
+
+    <!-- SIMULATED TARGET SITE HEADER -->
+    <header class="top-header">
+        <div class="header-logo">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+            <span>Manufacture OSINT</span>
+        </div>
+        <h1 class="main-title">Municipales 2026</h1>
+        <div class="header-badge">Premier Tour</div>
+    </header>
+
+    <nav class="main-nav">
+        <button class="nav-tab active" onclick="showSection('map')">Carte & Explorateur</button>
+        <button class="nav-tab" onclick="showSection('data')">Analyse CSV (Local)</button>
+    </nav>
+
+    <!-- SECTION 1: MAP (Default Active) -->
+    <div id="section-map">
+        <div class="container">
+            <div class="section-header" style="margin-top: 20px;">
+                <div class="section-title">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                    Visualisation Nationale
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <select id="quickNav" style="width: auto;" onchange="navigateMap()">
+                        <option value="">Aller a...</option>
+                        <option value="971">Guadeloupe</option>
+                        <option value="972">Martinique</option>
+                        <option value="973">Guyane</option>
+                        <option value="974">La Reunion</option>
+                        <option value="976">Mayotte</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="refreshIframe()">Actualiser</button>
+                    <button class="btn btn-primary" onclick="openFullscreen()">Plein ecran</button>
+                </div>
+            </div>
+
+            <div class="iframe-wrapper">
+                <div class="iframe-toolbar">
+                    <div class="iframe-toolbar-title">
+                        <span class="live-dot"></span>
+                        <span>municipales2026.manufacture-osint.fr</span>
+                    </div>
+                </div>
+                <div class="iframe-container" id="iframeContainer">
+                    <iframe 
+                        id="mainIframe"
+                        src="https://municipales2026.manufacture-osint.fr/" 
+                        loading="lazy"
+                        title="Explorateur Municipales 2026"
+                    ></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: DATA / CSV (Hidden by default) -->
+    <div id="section-data" class="hidden">
+        <div class="container">
+            
+            <!-- UPLOAD -->
+            <div class="card">
+                <div class="section-header">
+                    <div class="section-title">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                        Importer fichier CSV
+                    </div>
+                </div>
+                
+                <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                    <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 10px; opacity:0.5;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <p style="color:var(--text-dim); font-size:0.9rem;">Glissez votre fichier CSV ici</p>
+                </div>
+                <input type="file" id="fileInput" accept=".csv" style="display:none" onchange="handleFile(this.files[0])">
+                
+                <div id="fileInfo" class="hidden" style="margin-top:15px; padding:10px; background:rgba(16,185,129,0.1); border-radius:6px; display:flex; align-items:center; gap:10px;">
+                    <svg width="18" height="18" fill="none" stroke="#10b981" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <div>
+                        <p id="fileName" style="color:#10b981; font-weight:600; font-size:0.85rem;"></p>
+                        <p id="fileStats" style="font-size:0.75rem; color:var(--text-dim);"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS -->
+            <div id="statsGrid" class="grid-4 hidden"></div>
+
+            <!-- FILTERS & TABLE -->
+            <div id="dataTableCard" class="card hidden">
+                <div class="grid-4" style="margin-bottom:15px;">
+                    <select id="filterDept"><option value="">Tous departements</option></select>
+                    <input type="text" id="filterCommune" placeholder="Commune...">
+                    <select id="filterSexe">
+                        <option value="">Tous sexes</option>
+                        <option value="M">Hommes</option>
+                        <option value="F">Femmes</option>
+                    </select>
+                    <select id="filterRole">
+                        <option value="">Tous roles</option>
+                        <option value="OUI">Tetes de liste</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Nom</th><th>Prenom</th><th>Territoire</th><th>Commune</th><th>Liste</th><th>Role</th><th>Sexe</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="footer">
+        made with &lt;3 by Degun from <a href="https://manufacture-osint.fr" target="_blank">Manufacture Francaise d'Osint</a>
+    </footer>
+
+    <script>
+        // TAB NAVIGATION
+        function showSection(section) {
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if(section === 'map') {
+                document.getElementById('section-map').classList.remove('hidden');
+                document.getElementById('section-data').classList.add('hidden');
+            } else {
+                document.getElementById('section-map').classList.add('hidden');
+                document.getElementById('section-data').classList.remove('hidden');
+            }
+        }
+
+        // MAP FUNCTIONS
+        function navigateMap() {
+            var code = document.getElementById('quickNav').value;
+            if(code) {
+                document.getElementById('mainIframe').src = 'https://municipales2026.manufacture-osint.fr/#view=explorer&dept=' + code;
+            }
+        }
+
+        function refreshIframe() {
+            var iframe = document.getElementById('mainIframe');
+            iframe.src = iframe.src;
+        }
+
+        function openFullscreen() {
+            var elem = document.getElementById('iframeContainer');
+            if (elem.requestFullscreen) elem.requestFullscreen();
+        }
+
+        // CSV PROCESSING (Local Data)
+        var DROM_COM = {'971':'Guadeloupe','972':'Martinique','973':'Guyane','974':'La Reunion','976':'Mayotte','975':'Saint-Pierre','977':'St-Barth','978':'St-Martin','986':'Wallis','987':'Polynesie','988':'Caledonie'};
+        var allCandidates = [];
+
+        function handleFile(file) {
+            if(!file) return;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileInfo').classList.remove('hidden');
+            allCandidates = [];
+            
+            Papa.parse(file, {
+                delimiter: ';', header: true, skipEmptyLines: true,
+                chunk: function(results) {
+                    results.data.forEach(function(row) {
+                        var code = row['Code departement'];
+                        if(code && DROM_COM[code]) {
+                            allCandidates.push({
+                                codeDep: code, dept: DROM_COM[code], commune: row['Circonscription'] || '',
+                                liste: row['Libelle abrege de liste'] || '', tete: row['Tete de liste'] || '',
+                                sexe: row['Sexe'] || '', nom: row['Nom sur le bulletin de vote'] || '',
+                                prenom: row['Prenom sur le bulletin de vote'] || ''
+                            });
+                        }
+                    });
+                },
+                complete: function() {
+                    document.getElementById('fileStats').textContent = allCandidates.length + ' candidats charges';
+                    initDataSection();
+                }
+            });
+        }
+
+        function initDataSection() {
+            document.getElementById('statsGrid').classList.remove('hidden');
+            document.getElementById('dataTableCard').classList.remove('hidden');
+            
+            var total = allCandidates.length;
+            var femmes = allCandidates.filter(function(c) { return c.sexe === 'F'; }).length;
+            var hommes = allCandidates.filter(function(c) { return c.sexe === 'M'; }).length;
+            var chefs = allCandidates.filter(function(c) { return c.tete === 'OUI'; }).length;
+            
+            document.getElementById('statsGrid').innerHTML = 
+                '<div class="card stat-card"><div class="stat-label">Total</div><div class="stat-value">'+total.toLocaleString()+'</div></div>' +
+                '<div class="card stat-card"><div class="stat-label">Femmes</div><div class="stat-value" style="color:#f472b6">'+femmes.toLocaleString()+'</div><div class="stat-sub">'+(total>0?((femmes/total)*100).toFixed(1):0)+'%</div></div>' +
+                '<div class="card stat-card"><div class="stat-label">Hommes</div><div class="stat-value" style="color:#60a5fa">'+hommes.toLocaleString()+'</div><div class="stat-sub">'+(total>0?((hommes/total)*100).toFixed(1):0)+'%</div></div>' +
+                '<div class="card stat-card"><div class="stat-label">Tetes de liste</div><div class="stat-value" style="color:#34d399">'+chefs.toLocaleString()+'</div></div>';
+
+            var codes = {};
+            allCandidates.forEach(function(c) { codes[c.codeDep] = true; });
+            var sel = document.getElementById('filterDept');
+            sel.innerHTML = '<option value="">Tous</option>';
+            Object.keys(codes).sort().forEach(function(c) { sel.innerHTML += '<option value="'+c+'">'+DROM_COM[c]+'</option>'; });
+
+            applyFilters();
+        }
+
+        function applyFilters() {
+            var dept = document.getElementById('filterDept').value;
+            var commune = document.getElementById('filterCommune').value.toLowerCase();
+            var sexe = document.getElementById('filterSexe').value;
+            var role = document.getElementById('filterRole').value;
+            
+            var filtered = allCandidates.filter(function(c) {
+                if (dept && c.codeDep !== dept) return false;
+                if (commune && c.commune.toLowerCase().indexOf(commune) === -1) return false;
+                if (sexe && c.sexe !== sexe) return false;
+                if (role === 'OUI' && c.tete !== 'OUI') return false;
+                return true;
+            });
+
+            var tbody = document.getElementById('tableBody');
+            var data = filtered.slice(0, 100);
+            var html = '';
+            data.forEach(function(c) {
+                var tagRole = c.tete === 'OUI' ? '<span class="tag tag-green">CHEF</span>' : '-';
+                var tagSexe = c.sexe === 'F' ? '<span class="tag tag-pink">F</span>' : '<span class="tag tag-blue">M</span>';
+                html += '<tr><td>'+c.nom+'</td><td>'+c.prenom+'</td><td>'+c.dept+'</td><td>'+c.commune+'</td><td>'+c.liste+'</td><td>'+tagRole+'</td><td>'+tagSexe+'</td></tr>';
+            });
+            tbody.innerHTML = html || '<tr><td colspan="7" class="text-center text-muted" style="padding:20px;">Aucun resultat</td></tr>';
+        }
+
+        // Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            var zone = document.getElementById('dropZone');
+            zone.addEventListener('dragover', function(e) { e.preventDefault(); zone.style.borderColor = 'var(--primary)'; });
+            zone.addEventListener('dragleave', function() { zone.style.borderColor = 'var(--border)'; });
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault(); zone.style.borderColor = 'var(--border)';
+                var file = e.dataTransfer.files[0];
+                if(file && file.name.toLowerCase().endsWith('.csv')) handleFile(file);
+            });
+
+            document.getElementById('filterDept').addEventListener('change', applyFilters);
+            document.getElementById('filterCommune').addEventListener('input', applyFilters);
+            document.getElementById('filterSexe').addEventListener('change', applyFilters);
+            document.getElementById('filterRole').addEventListener('change', applyFilters);
+        });
+    </script>
+</body>
+</html>
